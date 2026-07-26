@@ -1,0 +1,20 @@
+{
+  "name": "@oridex/agent-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Private planner server for Oridex Agent",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch src/index.mjs",
+    "start": "node src/index.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "17.4.2",
+    "openai": "6.49.0",
+    "zod": "4.4.3"
+  }
+}

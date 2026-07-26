@@ -1,0 +1,6 @@
+<resources>
+    <color name="oridex_primary">#3157D5</color>
+    <color name="oridex_primary_dark">#233E9A</color>
+    <color name="oridex_surface">#F7F8FC</color>
+    <color name="white">#FFFFFF</color>
+</resources>

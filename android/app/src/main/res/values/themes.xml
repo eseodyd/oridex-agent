@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.OridexAgent" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/oridex_primary</item>
+        <item name="colorPrimaryVariant">@color/oridex_primary_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:navigationBarColor">@color/oridex_surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

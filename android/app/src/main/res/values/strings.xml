@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Oridex Agent</string>
+    <string name="app_subtitle">내 Android를 직접 조작하는 개인용 에이전트</string>
+    <string name="accessibility_service_name">Oridex Agent 제어 서비스</string>
+    <string name="accessibility_description">사용자의 직접 명령에 따라 화면 요소를 찾고 탭, 입력, 스크롤을 수행합니다. 실행 중 언제든 중지할 수 있으며 고위험 행동은 다시 확인합니다.</string>
+    <string name="planner_url">플래너 서버 URL</string>
+    <string name="planner_token">접속 토큰</string>
+    <string name="goal_hint">예: 설정을 열고 다크 모드 화면까지 이동해줘</string>
+    <string name="enable_accessibility">접근성 서비스 켜기</string>
+    <string name="voice_input">음성 입력</string>
+    <string name="start_agent">실행</string>
+    <string name="stop_agent">중지</string>
+    <string name="status_idle">대기 중</string>
+    <string name="privacy_note">비밀번호 필드는 전송하지 않으며 메시지 전송·구매·삭제·권한 변경은 실행 직전에 확인합니다.</string>
+    <string name="accessibility_required">먼저 Oridex Agent 접근성 서비스를 켜주세요.</string>
+    <string name="goal_required">실행할 명령을 입력해주세요.</string>
+    <string name="server_required">플래너 서버 URL을 입력해주세요.</string>
+    <string name="voice_unavailable">이 기기에서 음성 입력을 사용할 수 없습니다.</string>
+    <string name="overlay_stop">중지</string>
+    <string name="approve">이번 행동 허용</string>
+    <string name="deny">거부하고 중지</string>
+    <string name="confirmation_format">확인이 필요합니다\n%1$s</string>
+    <string name="accessibility_connected">접근성 서비스 연결됨</string>
+</resources>
