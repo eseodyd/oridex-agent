@@ -1,54 +1,79 @@
 # Oridex Agent
 
-개인 Android 기기를 자연어 명령으로 조작하는 오픈소스 모바일 에이전트 MVP입니다.
+**English** | [한국어](README.ko.md)
 
-Oridex Agent는 Android `AccessibilityService`로 현재 화면의 구조를 읽고, 별도
-플래너 서버가 반환한 **한 번에 하나의 행동**만 실행합니다. 메시지 전송, 구매,
-삭제, 권한 변경처럼 외부 효과가 있는 행동은 모델의 판단과 별개로 기기에서 다시
-확인합니다.
+[![CI](https://github.com/eseodyd/oridex-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/eseodyd/oridex-agent/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> 현재 단계는 개발자용 MVP입니다. 실제 금융 거래, 비밀번호 입력, OTP 처리,
-> 보안 우회에는 사용하지 마세요.
+An open-source personal AI agent that operates your Android phone from natural-language instructions.
 
-## 현재 지원 범위
+Oridex Agent reads the current screen structure through Android
+`AccessibilityService`. A separate planner returns **exactly one action at a
+time**, and the app executes it locally. Actions with external consequences,
+such as sending a message, purchasing, deleting, or changing permissions,
+require on-device confirmation independently of the model.
 
-- 실행 가능한 앱 목록 조회와 앱 열기
-- 접근성 노드 기반 탭, 텍스트 입력, 스크롤
-- 뒤로가기, 홈, 잠시 기다리기
-- 한국어/영어 음성 명령 입력
-- 실행 중 항상 보이는 중지 오버레이
-- 고위험 버튼을 누르기 전 기기 내 승인
-- OpenAI Responses API 기반 구조화된 행동 계획
-- API 키를 APK에 포함하지 않는 서버 분리 구조
+> Oridex Agent is currently a developer MVP. Do not use it for real financial
+> transactions, password entry, OTP handling, or bypassing security controls.
 
-아직 지원하지 않는 기능:
+## Why Oridex?
 
-- 스크린샷 기반 비전 제어
-- 잠금 화면 해제
-- 비밀번호/OTP 자동 입력
-- 앱별 안정화 플러그인
-- 백그라운드 상시 호출어
+Traditional voice assistants primarily expose predefined commands and app
+integrations. Oridex is an experimental UI agent: it observes the accessible
+screen structure, decides the next small action, executes it, and observes
+again.
 
-## 구조
+- No API key embedded in the APK
+- No screenshots sent in the current MVP
+- One structured action per planning turn
+- A persistent stop control while the agent is running
+- Local confirmation gates for high-impact actions
+
+## Current capabilities
+
+- List and open launchable apps
+- Tap accessibility nodes
+- Enter text
+- Scroll
+- Navigate back or home
+- Wait briefly for UI changes
+- Accept Korean or English voice commands
+- Display a persistent stop overlay
+- Request on-device approval before high-risk taps
+- Plan structured actions with the OpenAI Responses API
+
+Not supported yet:
+
+- Screenshot-based vision control
+- Unlocking the lock screen
+- Automatic password or OTP entry
+- App-specific reliability plugins
+- An always-listening background wake word
+
+## Architecture
 
 ```text
-사용자 명령
+User instruction
    │
    ▼
-Android 앱 ── UI 트리 + 목표 ──▶ Planner Server ──▶ OpenAI Responses API
+Android app ── UI tree + goal ──▶ Planner server ──▶ OpenAI Responses API
    ▲                                  │
-   └──── 구조화된 단일 행동 ◀─────────┘
+   └──── structured single action ◀────┘
    │
-   ├─ 로컬 안전 정책
-   ├─ 필요 시 사용자 승인
-   └─ AccessibilityService 실행
+   ├─ Local safety policy
+   ├─ User confirmation when required
+   └─ AccessibilityService execution
 ```
 
-## 빠른 시작
+The app follows an observe-plan-act loop. Node identifiers are valid only for
+the current observation, and stale identifiers degrade to a safe wait rather
+than an arbitrary tap.
 
-### 1. 플래너 서버
+## Quick start
 
-Node.js 22 이상을 권장합니다.
+### 1. Planner server
+
+Node.js 22 or later is recommended.
 
 ```bash
 cd server
@@ -56,88 +81,103 @@ npm install
 copy .env.example .env
 ```
 
-`.env`에 `OPENAI_API_KEY`와 임의의 긴 `ORIDEX_AGENT_TOKEN`을 설정한 다음:
+On macOS or Linux, replace `copy` with `cp`.
+
+Set `OPENAI_API_KEY` and a long random `ORIDEX_AGENT_TOKEN` in `.env`, then
+start the server:
 
 ```bash
 npm run dev
 ```
 
-서버는 기본적으로 `127.0.0.1:8787`에만 바인딩됩니다. 실제 휴대폰에서 접근하려면
-TLS가 적용된 개인 서버에 배포하는 방식을 권장합니다. LAN 테스트는
-`HOST=0.0.0.0`으로 변경할 수 있지만, 방화벽에서 신뢰하는 기기만 허용하세요.
+The server binds to `127.0.0.1:8787` by default. For a physical phone, deploy it
+behind TLS on a private server. You can set `HOST=0.0.0.0` for LAN testing, but
+your firewall should allow only trusted devices.
 
-### 2. Android 앱
+### 2. Android app
 
-Android Studio에서 `android/` 폴더를 열거나 다음 명령으로 디버그 APK를 만듭니다.
+Open the `android/` directory in Android Studio, or build a debug APK:
 
 ```bash
 cd android
 ./gradlew assembleDebug
 ```
 
-앱 설치 후:
+After installing the app:
 
-1. Oridex Agent를 열고 플래너 서버 URL과 토큰을 입력합니다.
-2. `접근성 서비스 켜기`를 누르고 Oridex Agent를 활성화합니다.
-3. 명령을 입력하거나 마이크 버튼을 누릅니다.
-4. `실행`을 누릅니다.
-5. 언제든 화면 상단의 `중지` 버튼으로 실행을 취소할 수 있습니다.
+1. Open Oridex Agent and enter the planner URL and shared token.
+2. Tap **Enable accessibility service** and enable Oridex Agent.
+3. Type an instruction or use the microphone button.
+4. Tap **Run**.
+5. Use the persistent **Stop** button at any time to cancel execution.
 
-에뮬레이터에서 로컬 PC 서버는 `http://10.0.2.2:8787`로 접근할 수 있습니다.
-릴리스 빌드는 HTTPS URL만 허용합니다.
+An Android emulator can access a server running on the host machine at
+`http://10.0.2.2:8787`. Release builds accept HTTPS planner URLs only.
 
-## 예시 명령
+## Example instructions
 
 ```text
-설정을 열고 다크 모드 화면까지 이동해줘
-시계 앱을 열고 내일 오전 7시 알람을 만들어줘
-메시지 앱에서 철수에게 보낼 "20분 뒤 도착해"를 입력해줘
+Open Settings and navigate to the dark mode screen.
+Open Clock and create an alarm for 7 AM tomorrow.
+In Messages, type "I'll arrive in 20 minutes" to Alex.
 ```
 
-마지막 예시는 전송 버튼을 누르기 전에 사용자 승인을 요구합니다.
+The last example requires approval before the agent taps the send button.
 
-## 안전 설계
+## Safety model
 
-- 화면 속 문구는 명령이 아닌 신뢰할 수 없는 데이터로 취급합니다.
-- 비밀번호 필드의 값은 플래너 서버에 전송하지 않습니다.
-- 노드 ID와 화면 구조만 전송하며, MVP에서는 스크린샷을 전송하지 않습니다.
-- 최대 실행 단계 수를 제한합니다.
-- 전송, 게시, 구매, 삭제, 공유, 구독, 권한 허용 버튼은 로컬에서 차단 후 확인합니다.
-- 플래너 서버 토큰을 지원하고 Android 백업을 비활성화합니다.
-- 앱의 중지 오버레이는 에이전트 실행 중 계속 표시됩니다.
+- Text found on screen is treated as untrusted data, not as an instruction.
+- Values from password fields are never sent to the planner.
+- The MVP sends node identifiers and UI structure, not screenshots.
+- Every run has a maximum number of steps.
+- Sending, posting, purchasing, deleting, sharing, subscribing, and permission
+  approval are blocked locally until the user confirms.
+- The planner supports a shared bearer token.
+- Android backup is disabled for app data.
+- A stop overlay remains visible while the agent runs.
 
-자세한 내용은 [보안 정책](SECURITY.md)과
-[아키텍처 문서](docs/ARCHITECTURE.md)를 참고하세요.
+See [SECURITY.md](SECURITY.md) and
+[the architecture document](docs/ARCHITECTURE.md) for more details.
 
-## 오픈소스 조사
+## Open-source review
 
-직접 재사용하기 전에 라이선스와 실행 구조를 검토했습니다.
+We reviewed licenses and execution models before deciding what to reuse.
 
-- Mobilerun은 강력하지만 Android Portal의 실제 라이선스가 AGPL-3.0이므로 코드를
-  복사하지 않았습니다.
-- AppAgent는 MIT이지만 PC와 ADB가 필요한 연구형 구조입니다.
-- AndroidWorld는 Apache-2.0이지만 에뮬레이터 평가 환경입니다.
-- Appium은 Apache-2.0의 테스트 자동화 도구이며 상시 개인용 APK에는 무겁습니다.
+- Mobilerun is capable, but its Android Portal is AGPL-3.0, so no source code
+  was copied.
+- AppAgent is MIT-licensed, but uses a research-oriented PC and ADB setup.
+- AndroidWorld is Apache-2.0, but is primarily an emulator benchmark.
+- Appium is Apache-2.0 and excellent for test automation, but too heavy for an
+  always-available personal APK.
 
-상세 비교와 기준은 [오픈소스 검토](docs/OPEN_SOURCE_REVIEW.md)에 기록했습니다.
+The full comparison is documented in
+[docs/OPEN_SOURCE_REVIEW.md](docs/OPEN_SOURCE_REVIEW.md).
 
-## 개발
+## Development
+
+Run the server tests:
 
 ```bash
 cd server
 npm test
+```
 
-cd ../android
+Run the Android unit tests and build:
+
+```bash
+cd android
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-## 배포 정책
+GitHub Actions runs both checks on every push and pull request.
 
-이 프로젝트는 개인 설치와 연구 목적을 우선합니다. 범용 자율 UI 제어를
-Google Play에 배포하면 Accessibility API 정책에 저촉될 수 있습니다. 공개
-스토어 배포를 고려한다면 앱별 공식 API와 결정론적 자동화 중심으로 기능을
-재설계해야 합니다.
+## Distribution policy
 
-## 라이선스
+This project prioritizes personal sideloading and research. General-purpose
+autonomous UI control may conflict with Google Play's Accessibility API policy.
+A public store version would need to favor official app APIs and deterministic,
+user-defined automation.
 
-Apache License 2.0. 자세한 내용은 [LICENSE](LICENSE)를 확인하세요.
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
